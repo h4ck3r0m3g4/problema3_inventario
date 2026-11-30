@@ -5,7 +5,7 @@ Fundamentos de Programación - Fase 5 Evaluación Final POA
 Descripción:
     Programa que recorre una matriz de inventario y calcula, para cada
     artículo, cuántas unidades se deben pedir para alcanzar el stock mínimo
-    requerido. Al final imprime una lista de reabastecimiento.
+    requerido. Al final imprime una lista de reabastecimiento y un resumen.
 
 Estructura de datos:
     La matriz `inventario` es una lista de listas. Cada fila representa un
@@ -22,13 +22,16 @@ Regla de negocio:
 
 Salida esperada:
     LISTA DE REABASTECIMIENTO
-    --------------------------------------------------
-    Teclado mecánico          Cantidad a pedir: 6
-    Mouse inalámbrico         Cantidad a pedir: 0
-    Monitor 24 pulgadas       Cantidad a pedir: 5
-    Cable HDMI                Cantidad a pedir: 0
-    Disco SSD 512 GB          Cantidad a pedir: 5
-    Audífonos                 Cantidad a pedir: 0
+    -------------------------------------------------------
+    A001   Teclado mecánico          Cantidad a pedir: 6
+    A002   Mouse inalámbrico         Cantidad a pedir: 0
+    A003   Monitor 24 pulgadas       Cantidad a pedir: 5
+    A004   Cable HDMI                Cantidad a pedir: 0
+    A005   Disco SSD 512 GB          Cantidad a pedir: 5
+    A006   Audífonos                 Cantidad a pedir: 0
+    -------------------------------------------------------
+    Artículos que requieren pedido: 3
+    Total de unidades a pedir: 16
 """
 
 # ---------------------------------------------------------------------------
@@ -71,11 +74,11 @@ def cantidad_a_pedir(stock_actual, stock_minimo):
 
 
 def mostrar_reabastecimiento(matriz):
-    """Imprime la lista de reabastecimiento a partir de la matriz de inventario.
+    """Imprime la lista de reabastecimiento y un resumen final.
 
-    Recorre cada fila de la matriz, extrae el nombre, el stock actual y el
-    stock mínimo, calcula la cantidad a pedir con `cantidad_a_pedir` y la
-    muestra en pantalla en formato de tabla.
+    Recorre cada fila de la matriz, calcula la cantidad a pedir con
+    `cantidad_a_pedir`, la muestra junto al código y nombre del artículo,
+    y acumula los totales para el resumen.
 
     Parámetros:
         matriz (list[list]): Lista de artículos con el formato
@@ -84,21 +87,29 @@ def mostrar_reabastecimiento(matriz):
     Retorna:
         None. La función solo imprime resultados por consola.
     """
+    total_unidades = 0          # Acumulador: suma de todas las unidades a pedir
+    articulos_con_pedido = 0    # Contador: artículos con pedido mayor a 0
+
     # Encabezado del reporte
     print("LISTA DE REABASTECIMIENTO")
-    print("-" * 50)
+    print("-" * 55)
 
-    for fila in matriz:
-        # Extraer los campos necesarios de la fila (el código, índice 0, no se usa)
-        nombre = fila[1]
-        stock_actual = fila[2]
-        stock_minimo = fila[3]
-
-        # Aplicar la regla de negocio
+    # Desempaquetado: cada fila se separa directamente en sus 4 campos
+    for codigo, nombre, stock_actual, stock_minimo in matriz:
         pedido = cantidad_a_pedir(stock_actual, stock_minimo)
 
-        # {nombre:<25} alinea el nombre a la izquierda en 25 caracteres
-        print(f"{nombre:<25} Cantidad a pedir: {pedido}")
+        # Actualizar acumuladores
+        total_unidades += pedido
+        if pedido > 0:
+            articulos_con_pedido += 1
+
+        # :<6 y :<25 alinean el texto a la izquierda en 6 y 25 caracteres
+        print(f"{codigo:<6} {nombre:<25} Cantidad a pedir: {pedido}")
+
+    # Resumen final
+    print("-" * 55)
+    print(f"Artículos que requieren pedido: {articulos_con_pedido}")
+    print(f"Total de unidades a pedir: {total_unidades}")
 
 
 # Punto de entrada: se ejecuta solo cuando el archivo se corre directamente,
